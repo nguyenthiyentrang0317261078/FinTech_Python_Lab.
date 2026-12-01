@@ -1,34 +1,60 @@
-from datetime import datetime
-import math
 import random
+from datetime import datetime
 
-# 1. Nhận đầu vào 
-von_ban_dau = float(input("Nhập số vốn ban đầu (triệu): "))    
-so_nam = int(input("Nhập số năm dự kiến nghỉ hưu: "))       
+print("\n=== MO PHONG KE HOACH HUU TRI ===")
 
-# 2. Tính ngày lập kế hoạch và ngày đáo hạn hưu trí
-ngay_lap = datetime.now()
-try:
-  ngay_dao_han = ngay_lap.replace(year=ngay_lap.year + so_nam)
-except ValueError:
-  # Xử lý trường hợp ngày 29/02 rơi vào năm không nhuận
-  ngay_dao_han = ngay_lap.replace(year=ngay_lap.year + so_nam, day=28)
+von_ban_dau = float(input("Nhap so von ban dau (VND): "))
 
-# 3. Mô phỏng Monte Carlo với 10 kịch bản (lợi suất mỗi năm từ -2% đến +12%)
-ket_qua_kich_ban = []
-for _ in range(10):
-  # Tạo danh sách tăng từng năm
-  he_so_nam = [1 + random.uniform(-0.02, 0.12) for _ in range(so_nam)]
-  # Dùng math.prod để nhân dồn các hệ số qua từng năm
-  tai_san_cuoi = von_ban_dau * math.prod(he_so_nam)
-  ket_qua_kich_ban.append(tai_san_cuoi)
+so_nam = int(input("Nhap so nam du kien nghi huu: "))
 
-tai_san_thap_nhat = min(ket_qua_kich_ban)
-tai_san_cao_nhat = max(ket_qua_kich_ban)
+if von_ban_dau <= 0 or so_nam <= 0:                        # Ktra dieu kien
+    print("Vui long nhap von va so nam lon hon 0!")
 
-# 4. In kết 
-print("\n=== BIÊN LAI KẾ HOẠCH HƯU TRÍ ===")
-print(f"Ngày lập kế hoạch : {ngay_lap.strftime('%d/%m/%Y %H:%M:%S')}")
-print(f"Ngày đáo hạn hưu trí: {ngay_dao_han.strftime('%d/%m/%Y')}")
-print(f"Tài sản thấp nhất  : {tai_san_thap_nhat:,.2f} triệu")
-print(f"Tài sản cao nhất   : {tai_san_cao_nhat:,.2f} triệu")
+else:
+    ngay_hien_tai = datetime.now()                         # Tinh ngay dao han
+
+    nam_dao_han = ngay_hien_tai.year + so_nam
+    thang = ngay_hien_tai.month
+    ngay = ngay_hien_tai.day
+
+    if thang == 2 and ngay == 29:                          # Xu ly nam nhuan(thang 2)
+        ngay = 28
+
+    ngay_dao_han = ngay_hien_tai.replace(year=nam_dao_han, month=thang, day=ngay)
+
+    ket_qua = []
+
+    for i in range(10):                                   # Tinh tai san
+        tai_san = von_ban_dau
+
+        for nam in range(so_nam):
+            lai_suat = random.uniform(-0.02, 0.12)
+            tai_san = tai_san * (1 + lai_suat)
+
+        ket_qua.append(tai_san)
+   
+    thap_nhat = min(ket_qua)
+    cao_nhat = max(ket_qua)
+
+    print("\n=== BIEN LAI BAO CAO HUU TRI ===")          # In ra ket qua
+
+    print("Ngay lap ke hoach:",
+          ngay_hien_tai.strftime("%d/%m/%Y"))
+
+    print("Ngay dao han:",
+          ngay_dao_han.strftime("%d/%m/%Y"))
+
+    print("Von ban dau: {:,.0f} VND".format(von_ban_dau))
+
+    print(f"So nam du kien nghi huu: {so_nam} nam")
+
+    print("\n=== 10 KICH BAN MO PHONG ===")
+
+    for i, gia_tri in enumerate(ket_qua, 1):
+        print("Kich ban {}: {:,.0f} VND".format(i, gia_tri))
+
+    print("\n=== KET QUA ===")
+
+    print("Tai san thap nhat: {:,.0f} VND".format(thap_nhat))
+    print("Tai san cao nhat: {:,.0f} VND".format(cao_nhat))
+
